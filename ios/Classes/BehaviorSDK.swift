@@ -585,6 +585,16 @@ public class BehaviorSDK {
         // No need to emit separate idle events
     }
 
+    /// The host app's own delegate saw a notification arrive in the foreground.
+    public func notificationDelivered(id: String) {
+        notificationCollector.noteDelivered(id: id)
+    }
+
+    /// The host app's own delegate saw the person tap a notification.
+    public func notificationOpened(id: String) {
+        notificationCollector.noteOpened(id: id)
+    }
+
     // Public method to receive events from Flutter
     public func receiveEventFromFlutter(_ event: BehaviorEvent) {
         emitEvent(event)
@@ -660,6 +670,8 @@ public struct BehaviorConfig {
     public let sessionIdPrefix: String?
     public let eventBatchSize: Int
     public let maxIdleGapSeconds: Double
+    /// Install the SDK as the `UNUserNotificationCenter` delegate. Off by default.
+    public let installNotificationDelegate: Bool
 
     public init(
         enableInputSignals: Bool = true,
@@ -668,7 +680,8 @@ public struct BehaviorConfig {
         emitRawMotionSamples: Bool = false,
         sessionIdPrefix: String? = nil,
         eventBatchSize: Int = 10,
-        maxIdleGapSeconds: Double = 10.0
+        maxIdleGapSeconds: Double = 10.0,
+        installNotificationDelegate: Bool = false
     ) {
         self.enableInputSignals = enableInputSignals
         self.enableAttentionSignals = enableAttentionSignals
@@ -677,6 +690,7 @@ public struct BehaviorConfig {
         self.sessionIdPrefix = sessionIdPrefix
         self.eventBatchSize = eventBatchSize
         self.maxIdleGapSeconds = maxIdleGapSeconds
+        self.installNotificationDelegate = installNotificationDelegate
     }
 }
 

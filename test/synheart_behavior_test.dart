@@ -204,6 +204,34 @@ void main() {
     });
   });
 
+  group('Notification reports', () {
+    test('send the id to the platform', () async {
+      final behavior = await SynheartBehavior.initialize();
+
+      await behavior.notificationDelivered('n1');
+      await behavior.notificationOpened('n1');
+
+      final calls = methodCalls
+          .where((call) => call.method.startsWith('notification'))
+          .toList();
+      expect(
+        calls.map((call) => call.method),
+        ['notificationDelivered', 'notificationOpened'],
+      );
+      expect(calls.map((call) => call.arguments), [
+        {'id': 'n1'},
+        {'id': 'n1'},
+      ]);
+    });
+
+    test('throw after dispose', () async {
+      final behavior = await SynheartBehavior.initialize();
+      await behavior.dispose();
+
+      expect(() => behavior.notificationDelivered('n1'), throwsException);
+    });
+  });
+
   group('Event Stream', () {
     test('onEvent stream receives events', () async {
       final behavior = await SynheartBehavior.initialize();

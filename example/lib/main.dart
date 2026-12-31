@@ -137,6 +137,7 @@ class _BehaviorDemoPageState extends State<BehaviorDemoPage>
           enableInputSignals: true,
           enableAttentionSignals: true,
           enableMotionLite: true, // Enable motion data collection for ML
+          installNotificationDelegate: true, // iOS: observe notifications
         ),
       );
 

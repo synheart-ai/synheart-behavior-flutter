@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Heads-up for iOS hosts
+- **Notification events are now opt-in on iOS.** Set
+  `BehaviorConfig(installNotificationDelegate: true)`, or report them with
+  `notificationDelivered(id)` and `notificationOpened(id)`. Without either, no
+  `notification` events are emitted on iOS. Android is unchanged.
+- **The SDK no longer asks for notification permission when it starts.** Call
+  `requestNotificationPermission()` when your app is ready to ask.
+
+### Added
+- `BehaviorConfig.installNotificationDelegate` (default `false`): the SDK
+  becomes the `UNUserNotificationCenter` delegate, forwards every callback to
+  the delegate it replaced, and restores it when it stops.
+- `SynheartBehavior.notificationDelivered(id)` and `notificationOpened(id)`,
+  for an app that keeps its own delegate.
+
+### Fixed
+- **iOS: the SDK took over the app's notification delegate.** With
+  `enableAttentionSignals` it replaced the delegate without forwarding, so the
+  app and its other plugins stopped receiving notification taps, and every
+  foreground notification was shown as a banner. Stopping the SDK then left the
+  app with no delegate at all.
+- **iOS: one outcome per notification.** A tap on a notification whose arrival
+  was never reported no longer counts as `opened`, and a repeated delivery of a
+  notification still waiting for its outcome no longer counts twice.
+
 ## [0.4.1] - 2026-09-25
 
 ### Heads-up for Android hosts

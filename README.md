@@ -255,7 +255,7 @@ Instead, the SDK records only event-level metadata, such as:
 Required for tracking notification interactions (received, opened, ignored).
 
 **Android**: Requires enabling Notification Access in system settings  
-**iOS**: Requires notification authorization
+**iOS**: Requires notification authorization. The SDK asks for it only when you call `requestNotificationPermission()`.
 
 ```dart
 // Check if permission is granted
@@ -271,6 +271,15 @@ if (!hasPermission) {
   }
 }
 ```
+
+#### iOS: who owns the notification delegate
+
+iOS allows one `UNUserNotificationCenter` delegate per app, and by default the SDK leaves yours alone. Choose one:
+
+- **The SDK installs itself.** Set `BehaviorConfig(installNotificationDelegate: true)`. It forwards every callback to the delegate it replaced, so other plugins keep working, and restores that delegate when it stops. Without a previous delegate it keeps the system default: nothing is shown while the app is in the foreground. If another plugin sets the delegate later, that plugin wins.
+- **Your app reports its notifications.** Call `behavior.notificationDelivered(id)` when one arrives in the foreground and `behavior.notificationOpened(id)` when it is tapped, with the same id.
+
+Each notification is reported as `received`, then `opened`, or `ignored` after 30 s. A notification delivered in the background is not reported, even if it is tapped later. On Android neither option does anything: the notification listener service reports notifications.
 
 ### Call Permission
 
@@ -313,6 +322,9 @@ final config = BehaviorConfig(
   // SDK configuration
   behaviorVersion: '1.0.0',        // SDK version identifier
   consentBehavior: true,           // Consent flag for behavior tracking
+
+  // iOS: observe the app's notifications as the notification delegate
+  installNotificationDelegate: true, // Default: false
 
   // Advanced settings
   eventBatchSize: 10,              // Events per batch (default: 10)
@@ -750,6 +762,8 @@ class SynheartBehavior {
   // Permissions
   Future<bool> checkNotificationPermission();
   Future<bool> requestNotificationPermission();
+  Future<void> notificationDelivered(String id); // iOS
+  Future<void> notificationOpened(String id); // iOS
   Future<bool> checkCallPermission();
   Future<void> requestCallPermission();
 

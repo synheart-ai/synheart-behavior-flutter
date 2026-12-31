@@ -75,6 +75,16 @@ public class SynheartBehaviorPlugin: NSObject, FlutterPlugin {
             checkNotificationPermission(result: result)
         case "requestNotificationPermission":
             requestNotificationPermission(result: result)
+        case "notificationDelivered":
+            if let id = (call.arguments as? [String: Any])?["id"] as? String {
+                behaviorSDK?.notificationDelivered(id: id)
+            }
+            result(nil)
+        case "notificationOpened":
+            if let id = (call.arguments as? [String: Any])?["id"] as? String {
+                behaviorSDK?.notificationOpened(id: id)
+            }
+            result(nil)
         case "checkCallPermission":
             checkCallPermission(result: result)
         case "requestCallPermission":
@@ -111,7 +121,8 @@ public class SynheartBehaviorPlugin: NSObject, FlutterPlugin {
             emitRawMotionSamples: config["emitRawMotionSamples"] as? Bool ?? false,
             sessionIdPrefix: config["sessionIdPrefix"] as? String,
             eventBatchSize: config["eventBatchSize"] as? Int ?? 10,
-            maxIdleGapSeconds: config["maxIdleGapSeconds"] as? Double ?? 10.0
+            maxIdleGapSeconds: config["maxIdleGapSeconds"] as? Double ?? 10.0,
+            installNotificationDelegate: config["installNotificationDelegate"] as? Bool ?? false
         )
 
         behaviorSDK = BehaviorSDK(config: behaviorConfig)
@@ -217,7 +228,8 @@ public class SynheartBehaviorPlugin: NSObject, FlutterPlugin {
             emitRawMotionSamples: config["emitRawMotionSamples"] as? Bool ?? false,
             sessionIdPrefix: config["sessionIdPrefix"] as? String,
             eventBatchSize: config["eventBatchSize"] as? Int ?? 10,
-            maxIdleGapSeconds: config["maxIdleGapSeconds"] as? Double ?? 10.0
+            maxIdleGapSeconds: config["maxIdleGapSeconds"] as? Double ?? 10.0,
+            installNotificationDelegate: config["installNotificationDelegate"] as? Bool ?? false
         )
         behaviorSDK?.updateConfig(behaviorConfig)
     }
