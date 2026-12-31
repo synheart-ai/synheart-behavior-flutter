@@ -87,6 +87,11 @@ class SynheartBehaviorPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
                 requestNotificationPermission()
                 result.success(null)
             }
+            // iOS only: here the notification listener service already sees
+            // every arrival and outcome, so a report would count twice.
+            "notificationDelivered", "notificationOpened" -> {
+                result.success(null)
+            }
             "checkCallPermission" -> {
                 val hasPermission = checkCallPermission()
                 result.success(hasPermission)

@@ -48,6 +48,19 @@ class BehaviorConfig {
   /// Default: true
   final bool consentBehavior;
 
+  /// iOS only: install the SDK as the `UNUserNotificationCenter` delegate to
+  /// observe the app's own notifications. Default: false.
+  ///
+  /// When `false`, the SDK leaves the app's delegate alone, and the app reports
+  /// its notifications with [SynheartBehavior.notificationDelivered] and
+  /// [SynheartBehavior.notificationOpened]. When `true`, the SDK forwards every
+  /// callback to the delegate it replaced (presentation stays that delegate's
+  /// choice) and restores it when it stops. Needs [enableAttentionSignals].
+  ///
+  /// Android ignores it: notifications there come from the notification
+  /// listener service.
+  final bool installNotificationDelegate;
+
   const BehaviorConfig({
     this.enableInputSignals = true,
     this.enableAttentionSignals = true,
@@ -60,6 +73,7 @@ class BehaviorConfig {
     this.deviceId,
     this.behaviorVersion = '1.0.0',
     this.consentBehavior = true,
+    this.installNotificationDelegate = false,
   });
 
   Map<String, dynamic> toJson() => {
@@ -74,5 +88,6 @@ class BehaviorConfig {
         'deviceId': deviceId,
         'behaviorVersion': behaviorVersion,
         'consentBehavior': consentBehavior,
+        'installNotificationDelegate': installNotificationDelegate,
       };
 }

@@ -350,6 +350,38 @@ class SynheartBehavior {
     }
   }
 
+  /// Report that one of the app's own notifications was delivered while the app
+  /// was in the foreground.
+  ///
+  /// iOS only, for an app that keeps its own notification delegate instead of
+  /// setting [BehaviorConfig.installNotificationDelegate]. Emits `received`,
+  /// then `ignored` after 30 s unless [notificationOpened] follows with the same
+  /// [id]. No effect on Android, where the notification listener service already
+  /// reports notifications.
+  Future<void> notificationDelivered(String id) =>
+      _reportNotification('notificationDelivered', id);
+
+  /// Report that the person tapped one of the app's own notifications.
+  ///
+  /// iOS only. Emits `opened`, and only for an [id] already reported through
+  /// [notificationDelivered]. No effect on Android.
+  Future<void> notificationOpened(String id) =>
+      _reportNotification('notificationOpened', id);
+
+  Future<void> _reportNotification(String method, String id) async {
+    if (!_initialized) {
+      throw Exception(
+        'SDK not initialized. Call SynheartBehavior.initialize() first.',
+      );
+    }
+
+    try {
+      await _channel.invokeMethod(method, {'id': id});
+    } catch (e) {
+      throw Exception('Failed to report notification: $e');
+    }
+  }
+
   /// Check if notification permission is granted.
   ///
   /// Returns `true` if notification access is enabled, `false` otherwise.

@@ -12,6 +12,7 @@ void main() {
       expect(config.sessionIdPrefix, isNull);
       expect(config.eventBatchSize, 10);
       expect(config.maxIdleGapSeconds, 10.0);
+      expect(config.installNotificationDelegate, false);
     });
 
     test('creates with custom values', () {
@@ -48,6 +49,18 @@ void main() {
       expect(json['sessionIdPrefix'], 'TEST');
       expect(json['eventBatchSize'], 15);
       expect(json['maxIdleGapSeconds'], 10.0);
+    });
+
+    test('toJson carries installNotificationDelegate', () {
+      expect(
+        const BehaviorConfig().toJson()['installNotificationDelegate'],
+        false,
+      );
+      expect(
+        const BehaviorConfig(installNotificationDelegate: true)
+            .toJson()['installNotificationDelegate'],
+        true,
+      );
     });
 
     test('handles null sessionIdPrefix', () {
